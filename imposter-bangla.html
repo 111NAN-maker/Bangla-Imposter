@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<title>ইম্পোস্টার গেম</title>
+<meta name="claude:search" content="A Bangla pass-and-play imposter word game for 3 or more players on one phone. The host picks the number of imposters; imposters only get a category hint. Twenty word categories, words never repeat. Similar to Spyfall or Undercover.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f6f4ef;--card:#fff;--tx:#1d1d1b;--mut:#6b6a66;--ac:#0f7b5f;--acx:#fff;--bad:#c93a3a;--bd:#e2dfd6}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141513;--card:#1f211e;--tx:#f1efe8;--mut:#a3a199;--ac:#3cc79f;--acx:#0b1d17;--bad:#ff7070;--bd:#32352f}}
+:root[data-theme="dark"]{--bg:#141513;--card:#1f211e;--tx:#f1efe8;--mut:#a3a199;--ac:#3cc79f;--acx:#0b1d17;--bad:#ff7070;--bd:#32352f}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:"Hind Siliguri","Noto Sans Bengali","Kalpurush",system-ui,sans-serif;font-size:17px;line-height:1.5}
+main{max-width:480px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:28px;margin:8px 0 2px}
+p.s{color:var(--mut);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;margin-bottom:14px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.step{display:flex;align-items:center;gap:14px}
+.step b{font-size:24px;min-width:28px;text-align:center}
+button{font:inherit;cursor:pointer;border:0}
+.rb{width:42px;height:42px;border-radius:50%;background:var(--bg);color:var(--tx);font-size:22px;border:1px solid var(--bd)}
+.btn{display:block;width:100%;padding:14px;border-radius:14px;background:var(--ac);color:var(--acx);font-weight:700;font-size:18px}
+.btn.g{background:var(--card);color:var(--tx);border:1px solid var(--bd);margin-top:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{padding:6px 12px;border-radius:20px;border:1px solid var(--bd);background:var(--bg);color:var(--mut);font-size:15px}
+.chip.on{background:var(--ac);color:var(--acx);border-color:var(--ac);font-weight:600}
+.big{text-align:center;padding:40px 16px}
+.big .w{font-size:40px;font-weight:700;margin:12px 0}
+.bad{color:var(--bad)}
+.mut{color:var(--mut);font-size:15px}
+.link{background:none;color:var(--mut);text-decoration:underline;font-size:14px;margin-top:6px}
+input{display:block;width:100%;font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:9px 12px;margin-top:8px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<section id="home">
+<h1>🕵️ ইম্পোস্টার</h1>
+<p class="s">একটি ফোনে সবাই মিলে খেলুন</p>
+<div class="card">
+<div class="row"><span>খেলোয়াড়</span><div class="step"><button class="rb" onclick="adj('n',-1)">−</button><b id="nv">4</b><button class="rb" onclick="adj('n',1)">+</button></div></div>
+<div class="row" style="margin-top:14px"><span>ইম্পোস্টার</span><div class="step"><button class="rb" onclick="adj('k',-1)">−</button><b id="kv">1</b><button class="rb" onclick="adj('k',1)">+</button></div></div>
+<p class="mut" id="kn" style="margin:10px 0 0"></p>
+</div>
+<div class="card">
+<span>খেলোয়াড়দের নাম <span class="mut">(ঐচ্ছিক)</span></span>
+<div id="names"></div>
+</div>
+<div class="card">
+<div class="row"><span>বিভাগ</span><button class="link" style="margin:0" onclick="toggleAll()">সব / কিছুই না</button></div>
+<div class="chips" id="chips"></div>
+</div>
+<p class="mut" id="left"></p>
+<button class="btn" onclick="start()">খেলা শুরু করুন</button>
+<button class="link" onclick="resetUsed()">ব্যবহৃত শব্দ রিসেট করুন</button>
+</section>
+
+<section id="pass" hidden>
+<div class="card big">
+<p class="mut" id="pc"></p>
+<h1 id="pn"></h1>
+<p class="mut">শুধু এই খেলোয়াড় স্ক্রিন দেখবেন</p>
+<button class="btn" onclick="reveal()">আমার ভূমিকা দেখুন</button>
+</div>
+</section>
+
+<section id="role" hidden>
+<div class="card big">
+<p class="mut" id="rn"></p>
+<div id="rb"></div>
+<button class="btn" style="margin-top:20px" onclick="nextP()" id="nb">লুকান ও পরের জনকে দিন</button>
+</div>
+</section>
+
+<section id="talk" hidden>
+<div class="card big">
+<h1>আলোচনা শুরু!</h1>
+<p>প্রথমে বলবেন: <b id="first"></b></p>
+<p class="mut">পালা করে শব্দটি নিয়ে একটি করে ইঙ্গিত দিন, তারপর ভোট করে ইম্পোস্টার ধরুন।</p>
+<button class="btn" onclick="showRes()">উত্তর দেখুন</button>
+</div>
+</section>
+
+<section id="res" hidden>
+<div class="card big">
+<p class="mut" id="rc"></p>
+<div class="w" id="rw"></div>
+<p>ইম্পোস্টার: <b class="bad" id="ri"></b></p>
+<button class="btn" onclick="start()">নতুন রাউন্ড</button>
+<button class="btn g" onclick="show('home')">হোম</button>
+</div>
+</section>
+</main>
+<script>
+const D={
+"ফল":["আম","কাঁঠাল","লিচু","তরমুজ","পেয়ারা","কলা","আনারস","জাম","ডালিম","আঙুর","পেঁপে","কমলা"],
+"খেলাধুলা":["ফুটবল","ক্রিকেট","ব্যাডমিন্টন","কাবাডি","টেনিস","হকি","দাবা","সাঁতার","ভলিবল","বাস্কেটবল","লুডু","গোল্লাছুট"],
+"খাবার":["বিরিয়ানি","খিচুড়ি","পিঠা","ফুচকা","হালিম","কাবাব","পরোটা","রসগোল্লা","চটপটি","মিষ্টি দই","নুডলস","পায়েস"],
+"পশু":["বাঘ","হাতি","সিংহ","ভালুক","জিরাফ","শিয়াল","হরিণ","বানর","গন্ডার","জেব্রা","উট","নেকড়ে"],
+"পাখি":["ময়না","কাক","শালিক","কোকিল","টিয়া","ঈগল","পেঁচা","চড়ুই","বক","কবুতর","দোয়েল","মাছরাঙা"],
+"যানবাহন":["রিকশা","নৌকা","ট্রেন","বিমান","বাস","সাইকেল","লঞ্চ","হেলিকপ্টার","ট্রাক","মোটরসাইকেল","ট্রাম","জাহাজ"],
+"পেশা":["ডাক্তার","শিক্ষক","পুলিশ","কৃষক","ইঞ্জিনিয়ার","জেলে","নাপিত","দর্জি","পাইলট","উকিল","বাবুর্চি","ছুতার"],
+"দেশ":["বাংলাদেশ","ভারত","জাপান","ব্রাজিল","মিশর","কানাডা","ইতালি","নেপাল","আর্জেন্টিনা","সৌদি আরব","রাশিয়া","অস্ট্রেলিয়া"],
+"শহর":["ঢাকা","চট্টগ্রাম","সিলেট","কক্সবাজার","রাজশাহী","খুলনা","বরিশাল","রংপুর","কুমিল্লা","ময়মনসিংহ","বগুড়া","দিনাজপুর"],
+"ঘরের জিনিস":["ফ্যান","ফ্রিজ","আয়না","চেয়ার","জানালা","বালিশ","ছাতা","তালা","চাবি","ঘড়ি","বালতি","মশারি"],
+"পোশাক":["শার্ট","শাড়ি","লুঙ্গি","পাঞ্জাবি","টুপি","জুতা","মোজা","চশমা","জ্যাকেট","ওড়না","গামছা","সোয়েটার"],
+"প্রযুক্তি":["মোবাইল","কম্পিউটার","ল্যাপটপ","টেলিভিশন","ড্রোন","রোবট","হেডফোন","ক্যামেরা","ইন্টারনেট","চার্জার","মাউস","প্রিন্টার"],
+"প্রকৃতি":["নদী","পাহাড়","সাগর","বন","ঝরনা","মরুভূমি","সূর্য","চাঁদ","মেঘ","বৃষ্টি","বজ্রপাত","রংধনু"],
+"ফুল":["গোলাপ","শাপলা","বেলি","জবা","সূর্যমুখী","কদম","শিউলি","গাঁদা","রজনীগন্ধা","টগর","কৃষ্ণচূড়া","পদ্ম"],
+"সবজি":["আলু","বেগুন","টমেটো","পেঁয়াজ","লাউ","করলা","ফুলকপি","গাজর","শসা","মরিচ","কুমড়া","ঢেঁড়স"],
+"বাদ্যযন্ত্র":["তবলা","বাঁশি","হারমোনিয়াম","গিটার","ঢোল","একতারা","সেতার","বেহালা","পিয়ানো","ড্রাম","দোতারা","করতাল"],
+"স্কুলের জিনিস":["কলম","খাতা","বই","ব্যাগ","পেন্সিল","রাবার","স্কেল","ব্ল্যাকবোর্ড","ডাস্টার","কম্পাস","টিফিন","বেঞ্চ"],
+"উৎসব":["ঈদ","পূজা","পহেলা বৈশাখ","বড়দিন","নবান্ন","বিয়ে","জন্মদিন","বইমেলা","বিজয় দিবস","রথযাত্রা","হালখাতা","শবে বরাত"],
+"বিনোদন":["চলচ্চিত্র","নাটক","যাত্রা","সার্কাস","জাদু","কার্টুন","গান","নাচ","কবিতা","ম্যাগাজিন","রেডিও","ভিডিও গেম"],
+"জায়গা":["হাসপাতাল","বিমানবন্দর","বাজার","মসজিদ","লাইব্রেরি","চিড়িয়াখানা","স্টেডিয়াম","রেলস্টেশন","পার্ক","সিনেমা হল","মেলা","চায়ের দোকান"]
+};
+const cats=Object.keys(D);let sel=new Set(cats),n=4,k=1,used=new Set(),g=null,idx=0;
+try{used=new Set(JSON.parse(localStorage.getItem('impUsed')||'[]'))}catch(e){}
+const $=i=>document.getElementById(i),bn=x=>String(x).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
+const maxK=()=>Math.max(1,Math.floor((n-1)/2));
+let names=[];try{names=JSON.parse(localStorage.getItem('impNames')||'[]')}catch(e){}
+const nm=i=>(names[i]||'').trim()||'খেলোয়াড় '+bn(i+1);
+function rn(){const b=$('names');b.innerHTML='';for(let i=0;i<n;i++){const e=document.createElement('input');e.placeholder='খেলোয়াড় '+bn(i+1);e.value=names[i]||'';e.maxLength=20;e.oninput=()=>{names[i]=e.value;try{localStorage.setItem('impNames',JSON.stringify(names))}catch(x){}};b.appendChild(e)}}
+function show(s){['home','pass','role','talk','res'].forEach(i=>$(i).hidden=i!==s);if(s==='home')upd()}
+function adj(t,d){if(t==='n')n=Math.min(20,Math.max(3,n+d));else k+=d;k=Math.min(maxK(),Math.max(1,k));upd()}
+function pool(){const p=[];cats.forEach(c=>{if(sel.has(c))D[c].forEach(w=>{if(!used.has(w))p.push([c,w])})});return p}
+function upd(){$('nv').textContent=bn(n);$('kv').textContent=bn(k);k=Math.min(k,maxK());$('kv').textContent=bn(k);
+$('kn').textContent='সর্বোচ্চ ইম্পোস্টার: '+bn(maxK());
+$('chips').innerHTML=cats.map(c=>`<button class="chip ${sel.has(c)?'on':''}" onclick="tg('${c}')">${c}</button>`).join('');
+$('left').textContent='বাকি নতুন শব্দ: '+bn(pool().length);rn()}
+function tg(c){sel.has(c)?sel.delete(c):sel.add(c);upd()}
+function toggleAll(){sel.size?sel.clear():cats.forEach(c=>sel.add(c));upd()}
+function resetUsed(){used.clear();sv();upd()}
+function sv(){try{localStorage.setItem('impUsed',JSON.stringify([...used]))}catch(e){}}
+function sh(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function start(){
+let p=pool();
+if(!p.length){if(!sel.size){alert('অন্তত একটি বিভাগ বাছুন');show('home');return}
+if(confirm('এই বিভাগগুলোর সব শব্দ ব্যবহার হয়ে গেছে। রিসেট করে আবার শুরু করবেন?')){resetUsed();p=pool()}else{show('home');return}}
+const [c,w]=p[Math.floor(Math.random()*p.length)];used.add(w);sv();
+const im=new Set(sh([...Array(n).keys()]).slice(0,k));
+g={c,w,im,first:Math.floor(Math.random()*n)};idx=0;showPass()}
+function showPass(){$('pc').textContent=bn(idx+1)+' / '+bn(n);$('pn').textContent=nm(idx);show('pass')}
+function reveal(){
+$('rn').textContent=nm(idx);
+$('rb').innerHTML=g.im.has(idx)?`<div class="w bad">তুমি ইম্পোস্টার!</div><p>ইঙ্গিত: <b>${g.c}</b></p><p class="mut">শব্দটি আন্দাজ করে ধরা না পড়ে মিশে যাও।</p>`:`<p class="mut">গোপন শব্দ</p><div class="w">${g.w}</div>`;
+$('nb').textContent=idx===n-1?'লুকান ও আলোচনা শুরু করুন':'লুকান ও পরের জনকে দিন';show('role')}
+function nextP(){idx++;if(idx>=n){$('first').textContent=nm(g.first);show('talk')}else showPass()}
+function showRes(){$('rc').textContent='বিভাগ: '+g.c;$('rw').textContent=g.w;
+$('ri').textContent=[...g.im].sort((a,b)=>a-b).map(i=>nm(i)).join(', ');show('res')}
+upd();
+</script>
+</body>
+</html>
